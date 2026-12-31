@@ -2,1000 +2,987 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>퀴즈로 풀어보는 성경 읽기 · 2027년 1월 1일</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>❓ 성경 읽기 퀴즈 (1/1)</title>
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://colastin-coder.github.io/bible-quiz/2027-01-01.html" />
   <meta property="og:title" content="❓ 성경 읽기 퀴즈 (1/1)" />
   <meta property="og:description" content="오늘 말씀 3문제 도전! (한국어·မြန်မာ)" />
   <meta property="og:image" content="https://colastin-coder.github.io/bible-quiz/thumb.jpg?v=2" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap');
-
     :root {
       --bg-cream: #FAF7F2;
-      --card-white: #FFFFFF;
-      --forest: #2E5A44;
-      --forest-dark: #214332;
-      --forest-soft: #EBF3EE;
+      --surface: #FFFFFF;
+      --primary: #2E5A44;
+      --primary-dark: #214232;
+      --primary-soft: #EAF1ED;
       --gold: #C59642;
-      --gold-soft: #FBF4E4;
-      --ink: #1F2924;
-      --muted: #5C6B63;
-      --border: #E5DFD3;
+      --gold-soft: #FBF4E6;
+      --text-main: #232A26;
+      --text-muted: #5F6B64;
+      --border: #E5DED1;
+      --correct: #2E5A44;
+      --correct-bg: #E6F2EC;
+      --wrong: #B4413C;
+      --wrong-bg: #FBECEB;
+      --shadow: 0 8px 24px rgba(46, 90, 68, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: 'Noto Sans KR', 'Noto Sans Myanmar', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Noto Sans KR', 'Noto Sans Myanmar', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-cream);
-      color: var(--ink);
-      -webkit-tap-highlight-color: transparent;
+      color: var(--text-main);
+      line-height: 1.6;
       word-break: keep-all;
-      overflow-wrap: break-word;
-      letter-spacing: -0.015em;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px 12px 40px;
     }
 
-    body.lang-my {
-      font-family: 'Noto Sans Myanmar', 'Noto Sans KR', 'Inter', sans-serif;
-      letter-spacing: 0;
-      word-break: normal;
-      line-height: 1.75;
+    .app {
+      width: 100%;
+      max-width: 480px;
+      position: relative;
     }
 
-    .font-serif-kr {
-      font-family: 'Noto Serif KR', 'Noto Sans Myanmar', Georgia, serif;
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 0 2px;
     }
 
-    body.lang-my .font-serif-kr {
-      font-family: 'Noto Sans Myanmar', sans-serif;
+    .date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #D3E1D8;
+      white-space: nowrap;
     }
 
-    .text-balance-kr {
-      text-wrap: balance;
-      word-break: keep-all;
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .text-pretty-kr {
-      text-wrap: pretty;
-      word-break: keep-all;
+    .lang-toggle {
+      display: inline-flex;
+      background: #EDE7DB;
+      border-radius: 999px;
+      padding: 3px;
+      border: 1px solid var(--border);
     }
 
-    body.lang-my .text-balance-kr,
-    body.lang-my .text-pretty-kr {
-      word-break: normal;
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
     }
 
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .animate-card {
-      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .option-btn {
-      transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .option-btn:active {
-      transform: scale(0.985);
-    }
-
-    .option-btn.selected {
-      border-color: var(--forest);
-      background-color: var(--forest-soft);
-      box-shadow: 0 4px 14px rgba(46, 90, 68, 0.14);
-    }
-
-    .option-btn.selected .option-num {
-      background-color: var(--forest);
+    .lang-btn.active {
+      background: var(--primary);
       color: #FFFFFF;
-      border-color: var(--forest);
+      box-shadow: 0 2px 6px rgba(46, 90, 68, 0.25);
+    }
+
+    .sound-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      transition: transform 0.15s ease;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .banner-wrap {
+      width: 100%;
+      height: 140px;
+      background: linear-gradient(135deg, var(--primary) 0%, #3E7358 60%, var(--gold) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .banner-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-body {
+      padding: 24px 20px 26px;
+    }
+
+    /* Start Screen */
+    .start-title {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .start-desc {
+      text-align: center;
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      line-height: 1.65;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .summary-item {
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+
+    .summary-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .summary-value {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 15px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(46, 90, 68, 0.25);
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      background: #B8C4BD;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1.5px solid var(--primary);
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 13px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-secondary:hover {
+      background: var(--primary-soft);
+    }
+
+    .btn-gold {
+      width: 100%;
+      border: none;
+      background: var(--gold);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(197, 150, 66, 0.3);
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    /* Quiz Screen */
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #EDE7DB;
+      border-radius: 999px;
+      overflow: hidden;
     }
 
     .progress-fill {
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--gold) 100%);
+      border-radius: 999px;
+      transition: width 0.3s ease;
     }
 
-    .toast-banner {
-      transition: opacity 0.25s ease, transform 0.25s ease;
+    .question-box {
+      background: var(--gold-soft);
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      padding: 16px 16px;
+      margin-bottom: 18px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.65;
     }
 
-    .lang-pill-btn {
-      transition: background-color 0.18s ease, color 0.18s ease;
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.18s ease;
+      font-family: inherit;
+      line-height: 1.5;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: #F4F7F5;
+    }
+
+    .option-btn.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(46, 90, 68, 0.12);
+    }
+
+    .option-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-btn.selected .option-num {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+    }
+
+    /* Result Screen */
+    .score-hero {
+      text-align: center;
+      background: linear-gradient(180deg, var(--primary-soft) 0%, #FFFFFF 100%);
+      border: 1px solid #D3E1D8;
+      border-radius: 18px;
+      padding: 20px 14px;
+      margin-bottom: 18px;
+    }
+
+    .score-emoji {
+      font-size: 36px;
+      margin-bottom: 6px;
+    }
+
+    .score-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .score-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .answer-summary {
+      display: inline-block;
+      background: var(--gold-soft);
+      border: 1px solid #EBD6AE;
+      color: #7D5B1C;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .review-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #FFFEFC;
+    }
+
+    .review-card.correct {
+      border-left: 4px solid var(--correct);
+    }
+
+    .review-card.wrong {
+      border-left: 4px solid var(--wrong);
+    }
+
+    .review-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .review-qnum {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .review-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .review-badge.ok {
+      background: var(--correct-bg);
+      color: var(--correct);
+    }
+
+    .review-badge.no {
+      background: var(--wrong-bg);
+      color: var(--wrong);
+    }
+
+    .review-question {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .review-answers {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .review-verse {
+      background: var(--bg-cream);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .review-ref {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(35, 42, 38, 0.92);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 900;
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-start py-5 px-4 sm:py-8">
-
-  <!-- Top Utility Bar -->
-  <header class="w-full max-w-lg flex items-center justify-between gap-2 mb-4">
-    <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E5DFD3] shadow-sm text-xs font-semibold text-[#2E5A44] whitespace-nowrap">
-      <span class="w-2 h-2 rounded-full bg-[#C59642] shrink-0"></span>
-      <span id="header-date-badge">2027년 1월 1일 · 1일차</span>
-    </div>
-
-    <div class="flex items-center gap-1.5 shrink-0">
-      <!-- Language Switcher -->
-      <div class="inline-flex items-center p-0.5 rounded-full bg-white border border-[#E5DFD3] shadow-sm" role="group" aria-label="언어 선택">
-        <button
-          id="lang-ko-btn"
-          type="button"
-          class="lang-pill-btn px-2.5 py-1 rounded-full text-xs font-bold bg-[#2E5A44] text-white"
-        >
-          한국어
-        </button>
-        <button
-          id="lang-my-btn"
-          type="button"
-          class="lang-pill-btn px-2.5 py-1 rounded-full text-xs font-bold text-[#5C6B63] hover:text-[#1F2924]"
-        >
-          မြန်မာ
-        </button>
-      </div>
-
-      <!-- Sound Toggle -->
-      <button
-        id="sound-toggle-btn"
-        type="button"
-        aria-label="효과음 켜기/끄기"
-        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white border border-[#E5DFD3] shadow-sm text-xs font-medium text-[#5C6B63] hover:text-[#1F2924] hover:border-[#2E5A44] transition-colors"
-      >
-        <span id="sound-icon" aria-hidden="true">🔊</span>
-        <span id="sound-label" class="hidden sm:inline">효과음 켜짐</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Main Card Container -->
-  <main id="app-root" class="w-full max-w-lg">
-
-    <!-- SCREEN 1: INTRO -->
-    <section id="screen-intro" class="animate-card bg-white rounded-3xl border border-[#E5DFD3] shadow-md overflow-hidden">
-      <div class="relative">
-        <img
-          src="banner.jpg"
-          alt="아침 햇살이 비추는 평화로운 동산과 강 일러스트"
-          class="w-full h-52 sm:h-60 object-cover"
-        />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent"></div>
-        <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between gap-2 text-white">
-          <span id="intro-program-badge" class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold tracking-wide border border-white/30">
-            공동체성경읽기
-          </span>
-          <span id="intro-version-badge" class="text-xs font-medium text-white/95">
-            개역개정 기준
-          </span>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <div class="app">
+    <div class="topbar">
+      <div class="date-badge" id="dateBadge">2027.01.01 · 1일차</div>
+      <div class="controls">
+        <div class="lang-toggle" role="group" aria-label="Language toggle">
+          <button type="button" class="lang-btn active" data-lang="ko">한국어</button>
+          <button type="button" class="lang-btn" data-lang="my">မြန်မာ</button>
         </div>
+        <button type="button" class="sound-btn" id="soundBtn" aria-label="Toggle sound" title="효과음 켜기/끄기">🔊</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="banner-wrap">
+        <img src="banner.jpg" alt="성경 읽기 퀴즈" onerror="this.style.display='none'" />
       </div>
 
-      <div class="p-6 sm:p-7 text-center">
-        <h1 id="intro-title" class="font-serif-kr text-[21px] sm:text-[25px] font-bold text-[#1F2924] leading-snug tracking-tight mb-2.5 text-balance-kr">
-          ❓ 퀴즈로 풀어보는 성경 읽기
-        </h1>
-        <p id="intro-subtitle" class="text-[14.5px] sm:text-[15.5px] text-[#5C6B63] leading-[1.65] mb-6 text-balance-kr">
-          오늘 성경 본문을 읽고 난 후<br />퀴즈를 풀며 내용을 정리해 보세요.
+      <!-- Start Screen -->
+      <div class="card-body" id="startScreen">
+        <h1 class="start-title" id="startTitle">❓ 퀴즈로 풀어보는 성경 읽기</h1>
+        <p class="start-desc" id="startDesc">
+          오늘 성경 본문을 읽고 난 후<br />
+          퀴즈를 풀며 내용을 정리해 보세요.
         </p>
 
-        <div class="grid grid-cols-3 gap-2 sm:gap-2.5 mb-7">
-          <div class="rounded-2xl bg-[#FAF7F2] border border-[#EDE8DE] py-3 px-1.5 sm:px-3 text-center">
-            <div id="chip1-title" class="text-[15px] sm:text-[17px] font-bold text-[#2E5A44] whitespace-nowrap">3문제</div>
-            <div id="chip1-sub" class="text-[11px] sm:text-xs text-[#5C6B63] mt-1 whitespace-nowrap">핵심 퀴즈</div>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <div class="summary-label" id="sumLabel1">문제 수</div>
+            <div class="summary-value" id="sumVal1">3문제</div>
           </div>
-          <div class="rounded-2xl bg-[#FAF7F2] border border-[#EDE8DE] py-3 px-1.5 sm:px-3 text-center">
-            <div id="chip2-title" class="text-[15px] sm:text-[17px] font-bold text-[#2E5A44] whitespace-nowrap">4지선다</div>
-            <div id="chip2-sub" class="text-[11px] sm:text-xs text-[#5C6B63] mt-1 whitespace-nowrap">한 문제씩 진행</div>
+          <div class="summary-item">
+            <div class="summary-label" id="sumLabel2">형식</div>
+            <div class="summary-value" id="sumVal2">4지선다</div>
           </div>
-          <div class="rounded-2xl bg-[#FAF7F2] border border-[#EDE8DE] py-3 px-1.5 sm:px-3 text-center">
-            <div id="chip3-title" class="text-[15px] sm:text-[17px] font-bold text-[#C59642] whitespace-nowrap">말씀 확인</div>
-            <div id="chip3-sub" class="text-[11px] sm:text-xs text-[#5C6B63] mt-1 whitespace-nowrap">최종 정답·구절</div>
+          <div class="summary-item">
+            <div class="summary-label" id="sumLabel3">예상 시간</div>
+            <div class="summary-value" id="sumVal3">약 1분</div>
           </div>
         </div>
 
-        <button
-          id="start-quiz-btn"
-          type="button"
-          class="w-full py-4 px-6 rounded-2xl bg-[#2E5A44] hover:bg-[#214332] active:scale-[0.99] text-white font-bold text-base sm:text-lg shadow-sm transition-all flex items-center justify-center gap-2"
-        >
-          <span id="start-btn-label">오늘의 퀴즈 시작하기</span>
-          <span aria-hidden="true">→</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- SCREEN 2: QUIZ -->
-    <section id="screen-quiz" class="hidden">
-      <!-- Progress Card -->
-      <div class="bg-white rounded-2xl border border-[#E5DFD3] px-5 py-4 mb-4 shadow-sm">
-        <div class="flex items-center justify-between text-sm font-semibold mb-2.5">
-          <span id="progress-text" class="text-[#2E5A44]">문제 1 / 3</span>
-          <span id="progress-hint" class="text-xs text-[#5C6B63] font-normal">정답을 선택해 주세요</span>
-        </div>
-        <div class="w-full h-2.5 bg-[#EDE8DE] rounded-full overflow-hidden">
-          <div id="progress-bar" class="progress-fill h-full bg-[#2E5A44] rounded-full" style="width: 33.33%;"></div>
-        </div>
+        <button type="button" class="btn-primary" id="startBtn">퀴즈 시작하기</button>
       </div>
 
-      <!-- Question Card -->
-      <div id="question-card" class="animate-card bg-white rounded-3xl border border-[#E5DFD3] shadow-md p-6 sm:p-7">
-        <div class="flex items-center gap-2 mb-4">
-          <span id="question-badge" class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-[#FBF4E4] text-[#9A6E1F] text-xs font-bold border border-[#EFE0BC]">
-            Q1
-          </span>
-          <span id="question-pick-hint" class="text-xs text-[#5C6B63]">하나를 선택해 주세요</span>
+      <!-- Quiz Screen -->
+      <div class="card-body hidden" id="quizScreen">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progressText">문제 1 / 3</span>
+            <span id="progressPct">33%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 33%;"></div>
+          </div>
         </div>
 
-        <h2 id="question-text" class="font-serif-kr text-[17px] sm:text-[19.5px] font-bold text-[#1F2924] leading-[1.65] mb-6 text-pretty-kr"></h2>
+        <div class="question-box" id="questionText"></div>
+        <div class="options-list" id="optionsList"></div>
 
-        <div id="options-list" class="space-y-3 mb-7" role="radiogroup" aria-label="퀴즈 선택지"></div>
-
-        <!-- Navigation Buttons -->
-        <div class="flex items-center gap-3">
-          <button
-            id="prev-btn"
-            type="button"
-            class="px-4 py-3.5 rounded-2xl border border-[#E5DFD3] bg-[#FAF7F2] text-[#5C6B63] font-semibold text-sm sm:text-base hover:bg-[#EFEAE0] transition-colors hidden"
-          >
-            ← 이전
-          </button>
-          <button
-            id="next-btn"
-            type="button"
-            disabled
-            class="flex-1 py-3.5 px-5 rounded-2xl bg-[#2E5A44] text-white font-bold text-base shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#214332]"
-          >
-            다음 문제 →
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCREEN 3: RESULT & FINAL ANSWER REVIEW -->
-    <section id="screen-result" class="hidden space-y-4">
-      <!-- Score Hero Card -->
-      <div class="animate-card bg-white rounded-3xl border border-[#E5DFD3] shadow-md p-6 sm:p-7 text-center">
-        <div id="result-emoji" class="text-4xl mb-2">🎉</div>
-        <div id="result-badge-label" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF3EE] text-[#2E5A44] text-xs font-bold mb-3">
-          최종 답안 확인
-        </div>
-        <h2 id="result-score-title" class="font-serif-kr text-[22px] sm:text-[26px] font-bold text-[#1F2924] leading-snug mb-2 text-balance-kr"></h2>
-        <p id="result-score-desc" class="text-[14px] sm:text-[15px] text-[#5C6B63] leading-[1.65] mb-5 text-balance-kr"></p>
-
-        <!-- Familiar Answer Key Summary -->
-        <div class="rounded-2xl bg-[#FAF7F2] border border-[#E5DFD3] px-4 py-3.5 mb-5">
-          <div id="answer-key-label" class="text-[11.5px] font-semibold text-[#5C6B63] mb-1">오늘의 정답</div>
-          <div id="answer-key-summary" class="text-[15px] sm:text-base font-bold text-[#2E5A44] tracking-wide whitespace-nowrap"></div>
-        </div>
-
-        <!-- Primary Actions -->
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <button
-            id="copy-band-btn"
-            type="button"
-            class="flex-1 py-3.5 px-4 rounded-2xl bg-[#2E5A44] hover:bg-[#214332] text-white font-bold text-sm sm:text-base shadow-sm transition-colors"
-          >
-            📋 밴드 공유용 결과 복사
-          </button>
-          <button
-            id="retry-btn"
-            type="button"
-            class="py-3.5 px-5 rounded-2xl border border-[#E5DFD3] bg-white hover:bg-[#FAF7F2] text-[#1F2924] font-semibold text-sm sm:text-base transition-colors"
-          >
-            ↻ 다시 풀기
-          </button>
+        <div class="nav-row">
+          <button type="button" class="btn-secondary" id="prevBtn">이전</button>
+          <button type="button" class="btn-primary" id="nextBtn" disabled>다음</button>
         </div>
       </div>
 
-      <!-- Detailed Review & Bible Verses -->
-      <div class="animate-card space-y-3">
-        <div class="flex items-center justify-between gap-2 px-1">
-          <h3 id="review-section-title" class="text-sm font-bold text-[#1F2924]">문제별 해설 및 출처 말씀 (개역개정)</h3>
-          <span id="review-passage-label" class="text-xs text-[#5C6B63] shrink-0">창세기 1–2장</span>
+      <!-- Result Screen -->
+      <div class="card-body hidden" id="resultScreen">
+        <div class="score-hero">
+          <div class="score-emoji" id="scoreEmoji">🎉</div>
+          <div class="score-title" id="scoreTitle">3 / 3 정답!</div>
+          <div class="score-sub" id="scoreSub">오늘 말씀을 잘 정리하셨습니다.</div>
+          <div class="answer-summary" id="answerSummary">정답: 1. (1), 2. (2), 3. (3)</div>
         </div>
-        <div id="review-list" class="space-y-3"></div>
+
+        <div class="review-list" id="reviewList"></div>
+
+        <div class="action-stack">
+          <button type="button" class="btn-gold" id="copyBtn">밴드 공유용 결과 복사</button>
+          <button type="button" class="btn-secondary" id="retryBtn">다시 풀기</button>
+        </div>
       </div>
+    </div>
+  </div>
 
-      <div class="pt-1 pb-4 text-center">
-        <button
-          id="go-home-btn"
-          type="button"
-          class="text-sm font-medium text-[#5C6B63] hover:text-[#2E5A44] underline underline-offset-4 transition-colors"
-        >
-          처음 화면으로 돌아가기
-        </button>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- In-page Toast Notification -->
-  <div
-    id="toast"
-    role="status"
-    aria-live="polite"
-    class="toast-banner fixed bottom-6 left-1/2 -translate-x-1/2 max-w-[90vw] px-5 py-3 rounded-full bg-[#1F2924] text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none translate-y-2 z-50 text-center"
-  ></div>
+  <div class="toast" id="toast">결과가 복사되었습니다.</div>
 
   <script>
-    const LOCALES = {
+    const QUIZ_DATA = {
       ko: {
-        pageTitle: '퀴즈로 풀어보는 성경 읽기 · 2027년 1월 1일',
-        dateBadge: '2027년 1월 1일 · 1일차',
-        programBadge: '공동체성경읽기',
-        versionBadge: '개역개정 기준',
-        introTitle: '❓ 퀴즈로 풀어보는 성경 읽기',
-        introSubtitleHtml: '오늘 성경 본문을 읽고 난 후<br />퀴즈를 풀며 내용을 정리해 보세요.',
-        chips: [
-          { title: '3문제', sub: '핵심 퀴즈' },
-          { title: '4지선다', sub: '한 문제씩 진행' },
-          { title: '말씀 확인', sub: '최종 정답·구절' }
-        ],
-        startBtn: '오늘의 퀴즈 시작하기',
-        progressText: (cur, total) => `문제 ${cur} / ${total}`,
-        progressHintEmpty: '정답을 선택해 주세요',
-        progressHintChosen: (num) => `${num}번을 선택하셨습니다`,
-        pickHint: '하나를 선택해 주세요',
-        prevBtn: '← 이전',
-        nextBtn: '다음 문제 →',
-        submitBtn: '최종 답안 확인하기 ✓',
-        resultBadge: '최종 답안 확인',
-        scoreMessages: {
-          3: {
-            emoji: '🎉',
-            title: '3 / 3점 · 완벽해요!',
-            desc: '오늘 말씀을 꼼꼼하게 읽으셨네요. 새해 첫날도 은혜 가득하시길 축복합니다!'
-          },
-          2: {
-            emoji: '👏',
-            title: '2 / 3점 · 잘하셨어요!',
-            desc: '조금 아쉽지만 훌륭해요! 아래 출처 말씀으로 한 번 더 정리해 보세요.'
-          },
-          1: {
-            emoji: '🌱',
-            title: '1 / 3점 · 좋은 시작이에요!',
-            desc: '아래 출처 구절을 함께 읽으며 오늘 본문을 다시 새겨보세요.'
-          },
-          0: {
-            emoji: '📖',
-            title: '0 / 3점 · 말씀으로 다시 확인해요',
-            desc: '괜찮아요! 아래 정답과 개역개정 구절을 읽고 다시 도전해 보세요.'
-          }
-        },
-        answerKeyLabel: '오늘의 정답',
-        answerKeyPrefix: '정답: ',
-        copyBandBtn: '📋 밴드 공유용 결과 복사',
-        retryBtn: '↻ 다시 풀기',
-        reviewSectionTitle: '문제별 해설 및 출처 말씀 (개역개정)',
-        passageLabel: '창세기 1–2장',
-        questionLabel: (id) => `문제 ${id}`,
-        correctBadge: '정답 ✓',
-        wrongBadge: '오답 ✕',
-        myChoicePrefix: '내 선택: ',
-        correctChoicePrefix: '정답: ',
-        goHomeBtn: '처음 화면으로 돌아가기',
-        copyToast: '복사되었습니다! 밴드 댓글에 붙여넣기 해보세요.',
-        shareText: (score, total, stars) =>
-          `📖 [퀴즈로 풀어보는 성경 읽기 · 2027.01.01]\n오늘의 점수: ${score}/${total} (${stars})\n오늘 말씀도 은혜롭게 정리했습니다!`,
+        dateBadge: '2027.01.01 · 1일차',
+        startTitle: '❓ 퀴즈로 풀어보는 성경 읽기',
+        startDesc: '오늘 성경 본문을 읽고 난 후<br />퀴즈를 풀며 내용을 정리해 보세요.',
+        sumLabel1: '문제 수', sumVal1: '3문제',
+        sumLabel2: '형식', sumVal2: '4지선다',
+        sumLabel3: '예상 시간', sumVal3: '약 1분',
+        startBtn: '퀴즈 시작하기',
+        progressText: (i, t) => `문제 ${i} / ${t}`,
+        prevBtn: '이전',
+        nextBtn: '다음',
+        submitBtn: '정답 확인하기',
+        scoreTitle: (s, t) => `${s} / ${t} 정답!`,
+        scoreSubPerfect: '완벽합니다! 오늘 말씀을 은혜롭게 정리하셨습니다.',
+        scoreSubGood: '수고하셨습니다! 아래 말씀으로 다시 한번 확인해 보세요.',
+        summaryPrefix: '정답:',
+        myAnswerLabel: '내 답',
+        correctAnswerLabel: '정답',
+        badgeOk: '정답',
+        badgeNo: '오답',
+        copyBtn: '밴드 공유용 결과 복사',
+        retryBtn: '다시 풀기',
+        toastCopied: '밴드 공유용 결과가 복사되었습니다.',
+        shareText: (s, t) => `❓ 성경 읽기 퀴즈 (2027.01.01 · 1일차)
+오늘의 점수: ${s} / ${t}
+정답: 1. (1), 2. (2), 3. (3)
+함께 풀어보기: https://colastin-coder.github.io/bible-quiz/2027-01-01.html`,
         questions: [
           {
-            id: 1,
-            question: '천지 창조의 넷째 날에 하나님께서 낮과 밤을 주관하게 하시려고 하늘의 궁창에 만드신 것은 무엇인가요?',
-            options: [
-              '물과 궁창',
-              '풀과 씨 맺는 채소',
-              '두 큰 광명체와 별들',
-              '바다의 큰 짐승과 날개 있는 새'
-            ],
-            answerIndex: 2,
-            verseRef: '창세기 1:16, 19 (개역개정)',
-            verseText: '하나님이 두 큰 광명체를 만드사 큰 광명체로 낮을 주관하게 하시고 작은 광명체로 밤을 주관하게 하시며 또 별들을 만드시고 ... 저녁이 되고 아침이 되니 이는 넷째 날이니라'
+            q: '1. 하나님이 이르시되 무엇이 있으라 하시니 그것이 있었고, 하나님이 보시기에 좋았더라 하셨습니까?',
+            options: ['빛', '바다', '해와 달', '에덴 동산'],
+            answer: 0,
+            verse: '하나님이 이르시되 빛이 있으라 하시니 빛이 있었고',
+            ref: '창세기 1:3 (개역개정)'
           },
           {
-            id: 2,
-            question: '하나님께서 땅의 흙으로 사람을 지으신 뒤, 그 코에 불어넣으셔서 사람이 생령이 되게 하신 것은 무엇인가요?',
-            options: [
-              '생기',
-              '안개',
-              '빛',
-              '바람'
-            ],
-            answerIndex: 0,
-            verseRef: '창세기 2:7 (개역개정)',
-            verseText: '여호와 하나님이 땅의 흙으로 사람을 지으시고 생기를 그 코에 불어넣으시니 사람이 생령이 되니라'
+            q: '2. 하나님이 자기 형상 곧 하나님의 형상대로 사람을 창조하시되 누구와 누구를 창조하셨습니까?',
+            options: ['왕과 백성', '남자와 여자', '어른과 아이', '스승과 제자'],
+            answer: 1,
+            verse: '하나님이 자기 형상 곧 하나님의 형상대로 사람을 창조하시되 남자와 여자를 창조하시고',
+            ref: '창세기 1:27 (개역개정)'
           },
           {
-            id: 3,
-            question: '에덴에서 흘러 나와 동산을 적시고 네 근원으로 갈라진 강의 이름에 해당하지 않는 것은 무엇인가요?',
-            options: [
-              '비손',
-              '기혼',
-              '요단',
-              '유브라데'
-            ],
-            answerIndex: 2,
-            verseRef: '창세기 2:10–14 (개역개정)',
-            verseText: '강이 에덴에서 흘러 나와 동산을 적시고 거기서부터 갈라져 네 근원이 되었으니 첫째의 이름은 비손이라 ... 둘째 강의 이름은 기혼이라 ... 셋째 강의 이름은 힛데겔이라 앗수르 동쪽으로 흘렀으며 넷째 강은 유브라데더라'
+            q: '3. 여호와 하나님이 땅의 흙으로 사람을 지으시고, 그 코에 무엇을 불어넣으시니 사람이 생령이 되었습니까?',
+            options: ['맑은 물', '생명의 빛', '생기', '향기로운 바람'],
+            answer: 2,
+            verse: '여호와 하나님이 땅의 흙으로 사람을 지으시고 생기를 그 코에 불어넣으시니 사람이 생령이 되니라',
+            ref: '창세기 2:7 (개역개정)'
           }
         ]
       },
       my: {
-        pageTitle: 'ကျမ်းစာဖတ်ရှုခြင်း ဉာဏ်စမ်းပဟေဠိ · ၂၀၂၇ ဇန်နဝါရီ ၁',
-        dateBadge: '၂၀၂၇ ဇန်နဝါရီ ၁ · နေ့ရက် ၁',
-        programBadge: 'အတူတကွ ကျမ်းစာဖတ်ရှုခြင်း',
-        versionBadge: 'ယုဒသန်ကျမ်း (Judson)',
-        introTitle: '❓ ကျမ်းစာဖတ်ရှုခြင်း ဉာဏ်စမ်းပဟေဠိ',
-        introSubtitleHtml: 'ယနေ့ကျမ်းပိုဒ်ကို ဖတ်ရှုပြီးနောက်<br />မေးခွန်းများဖြေဆိုကာ နှုတ်ကပတ်တော်ကို ပြန်လည်ဆင်ခြင်ကြပါစို့။',
-        chips: [
-          { title: '၃ ပုဒ်', sub: 'အဓိကမေးခွန်း' },
-          { title: '၄ ခုရွေး', sub: 'တစ်ပုဒ်ချင်းဖြေ' },
-          { title: 'ကျမ်းချက်', sub: 'ယုဒသန်ကျမ်း' }
-        ],
-        startBtn: 'ယနေ့ ဉာဏ်စမ်းစတင်မည်',
-        progressText: (cur, total) => `မေးခွန်း ${cur} / ${total}`,
-        progressHintEmpty: 'အဖြေတစ်ခု ရွေးချယ်ပါ',
-        progressHintChosen: (num) => `အမှတ် (${num}) ကို ရွေးထားပါသည်`,
-        pickHint: 'အဖြေမှန်တစ်ခုကို ရွေးချယ်ပါ',
-        prevBtn: '← ရှေ့သို့',
-        nextBtn: 'နောက်မေးခွန်း →',
-        submitBtn: 'အဖြေမှန်များ စစ်ဆေးမည် ✓',
-        resultBadge: 'အဖြေမှန် စစ်ဆေးချက်',
-        scoreMessages: {
-          3: {
-            emoji: '🎉',
-            title: '၃ / ၃ မှတ် · အလွန်ကောင်းပါသည်!',
-            desc: 'ယနေ့ကျမ်းပိုဒ်ကို သေချာစွာ ဖတ်ရှုထားပါသည်။ နှစ်သစ်နေ့ရက်တိုင်း ဘုရားကောင်းကြီး ခံစားရပါစေ။'
-          },
-          2: {
-            emoji: '👏',
-            title: '၂ / ၃ မှတ် · တော်ပါသည်!',
-            desc: 'အောက်ပါ ယုဒသန်ကျမ်းချက်များဖြင့် တစ်ခေါက်ပြန်လည် မှတ်သားကြည့်ပါ။'
-          },
-          1: {
-            emoji: '🌱',
-            title: '၁ / ၃ မှတ် · ကောင်းသောအစပါ!',
-            desc: 'အောက်ပါကျမ်းချက်များကို အတူဖတ်ရှုကာ ယနေ့နှုတ်ကပတ်တော်ကို ပြန်လည်ဆင်ခြင်ပါ။'
-          },
-          0: {
-            emoji: '📖',
-            title: '၀ / ၃ မှတ် · ကျမ်းချက်ဖြင့် ပြန်စစ်ကြည့်ပါ',
-            desc: 'အောက်ပါ အဖြေမှန်နှင့် ယုဒသန်ကျမ်းချက်များကို ဖတ်ပြီး ထပ်မံဖြေဆိုကြည့်ပါ။'
-          }
-        },
-        answerKeyLabel: 'ယနေ့ အဖြေမှန်များ',
-        answerKeyPrefix: 'အဖြေမှန် - ',
-        copyBandBtn: '📋 Band တွင် မျှဝေရန် ကူးယူမည်',
-        retryBtn: '↻ ပြန်ဖြေမည်',
-        reviewSectionTitle: 'အဖြေရှင်းလင်းချက်နှင့် ကျမ်းချက်များ (ယုဒသန်ကျမ်း)',
-        passageLabel: 'ကမ္ဘာဦးကျမ်း ၁–၂',
-        questionLabel: (id) => `မေးခွန်း ${id}`,
-        correctBadge: 'မှန်သည် ✓',
-        wrongBadge: 'မှားသည် ✕',
-        myChoicePrefix: 'ရွေးချယ်မှု - ',
-        correctChoicePrefix: 'အဖြေမှန် - ',
-        goHomeBtn: 'ပထမစာမျက်နှာသို့ ပြန်သွားမည်',
-        copyToast: 'ကူးယူပြီးပါပြီ! Band မှတ်ချက်တွင် ကူးထည့်မျှဝေနိုင်ပါသည်။',
-        shareText: (score, total, stars) =>
-          `📖 [ကျမ်းစာဖတ်ရှုခြင်း ဉာဏ်စမ်းပဟေဠိ · 2027.01.01]\nယနေ့ရမှတ် - ${score}/${total} (${stars})\nယနေ့ နှုတ်ကပတ်တော်ကို ဝမ်းမြောက်စွာ ဆင်ခြင်ပြီးပါပြီ။`,
+        dateBadge: '2027.01.01 · ရက် ၁',
+        startTitle: '❓ ကျမ်းစာဖတ်ရှုခြင်း ဉာဏ်စမ်း',
+        startDesc: 'ယနေ့ကျမ်းစာပိုဒ်ကို ဖတ်ရှုပြီးနောက်<br />ဉာဏ်စမ်းဖြေဆိုရင်း ပြန်လည်သုံးသပ်ပါ။',
+        sumLabel1: 'မေးခွန်း', sumVal1: '၃ ပုဒ်',
+        sumLabel2: 'ပုံစံ', sumVal2: '၄ ရွေးချယ်',
+        sumLabel3: 'ကြာချိန်', sumVal3: '၁ မိနစ်ခန့်',
+        startBtn: 'စတင်ဖြေဆိုမည်',
+        progressText: (i, t) => `မေးခွန်း ${i} / ${t}`,
+        prevBtn: 'နောက်သို့',
+        nextBtn: 'ရှေ့သို့',
+        submitBtn: 'အဖြေစစ်ဆေးမည်',
+        scoreTitle: (s, t) => `${s} / ${t} မှန်ပါသည်!`,
+        scoreSubPerfect: 'အလွန်ကောင်းပါသည်! ယနေ့နှုတ်ကပတ်တော်ကို ကောင်းစွာမှတ်မိပါသည်။',
+        scoreSubGood: 'ကျေးဇူးတင်ပါသည်! အောက်ပါကျမ်းချက်များဖြင့် ပြန်လည်စစ်ဆေးပါ။',
+        summaryPrefix: 'အဖြေမှန်:',
+        myAnswerLabel: 'မိမိအဖြေ',
+        correctAnswerLabel: 'အဖြေမှန်',
+        badgeOk: 'အဖြေမှန်',
+        badgeNo: 'အဖြေမှား',
+        copyBtn: 'Band မျှဝေရန် ကူးယူမည်',
+        retryBtn: 'ပြန်လည်ဖြေဆိုမည်',
+        toastCopied: 'ရလဒ်ကို ကူးယူပြီးပါပြီ။',
+        shareText: (s, t) => `❓ ကျမ်းစာဖတ်ရှုခြင်း ဉာဏ်စမ်း (2027.01.01 · ရက် ၁)
+ရမှတ်: ${s} / ${t}
+အဖြေမှန်: 1. (1), 2. (2), 3. (3)
+ပါဝင်ဖြေဆိုရန်: https://colastin-coder.github.io/bible-quiz/2027-01-01.html`,
         questions: [
           {
-            id: 1,
-            question: 'ဖန်ဆင်းခြင်း စတုတ္ထနေ့ရက်တွင် နေ့နှင့်ညဉ့်ကို အုပ်စိုးစေခြင်းငှါ ဘုရားသခင်သည် မိုဃ်းကောင်းကင်မျက်နှာကြက်၌ အဘယ်အရာကို ဖန်ဆင်းတော်မူသနည်း။',
-            options: [
-              'ရေနှင့် မိုဃ်းမျက်နှာကြက်',
-              'မြက်ပင်နှင့် စပါးပင်',
-              'အလင်းအိမ်ကြီးနှစ်လုံးနှင့် ကြယ်များ',
-              'ငါးကြီးနှင့် ပျံတတ်သောငှက်များ'
-            ],
-            answerIndex: 2,
-            verseRef: 'ကမ္ဘာဦးကျမ်း ၁:၁၆, ၁၉ (ယုဒသန်ကျမ်း)',
-            verseText: 'ထိုသို့ ဘုရားသခင်သည် အလင်းအိမ်ကြီးနှစ်လုံးတည်းဟူသော နေ့ကိုအုပ်စိုးရသောအကြီးတလုံး၊ ညဉ့်ကိုအုပ်စိုးရသောအငယ်တလုံးနှင့်တကွ ကြယ်များတို့ကို ဖန်ဆင်းတော်မူပြီးလျှင်၊ ... ညဦးနှင့်နံနက်သည် စတုတ္ထနေ့ရက်ဖြစ်လေ၏။'
+            q: '1. ဘုရားသခင်က၊ အဘယ်အရာ ဖြစ်စေဟု အမိန့်တော်ရှိ၍ ထိုအရာ ဖြစ်လေသနည်း။',
+            options: ['အလင်း', 'သမုဒ္ဒရာ', 'နေနှင့်လ', 'ဧဒင်ဥယျာဉ်'],
+            answer: 0,
+            verse: 'ဘုရားသခင်က၊ အလင်းဖြစ်စေဟု အမိန့်တော်ရှိ၍ အလင်းဖြစ်လေ၏။',
+            ref: 'ကမ္ဘာဦးကျမ်း ၁:၃ (ယုဒသန်ကျမ်း)'
           },
           {
-            id: 2,
-            question: 'ထာဝရအရှင်ဘုရားသခင်သည် မြေမှုန့်ဖြင့် လူကိုဖန်ဆင်းပြီးနောက် အသက်ရှင်သောသတ္တဝါဖြစ်စေရန် သူ၏နှာခေါင်းထဲသို့ အဘယ်အရာကို မှုတ်တော်မူသနည်း။',
-            options: [
-              'ဇီဝအသက်',
-              'အခိုးအငွေ့',
-              'အလင်း',
-              'လေ'
-            ],
-            answerIndex: 0,
-            verseRef: 'ကမ္ဘာဦးကျမ်း ၂:၇ (ယုဒသန်ကျမ်း)',
-            verseText: 'ထိုနောက်၊ ထာဝရအရှင်ဘုရားသခင်သည် မြေမှုန့်ဖြင့် လူကိုဖန်ဆင်း၍၊ သူ၏နှာခေါင်းထဲသို့ ဇီဝအသက်ကို မှုတ်တော်မူလျှင်၊ လူသည် အသက်ရှင်သောသတ္တဝါဖြစ်လေ၏။'
+            q: '2. ဘုရားသခင်သည် မိမိပုံသဏ္ဌာန်နှင့်အညီ လူကို ဖန်ဆင်းတော်မူ၍၊ မည်သူတို့ကို ဖန်ဆင်းတော်မူသနည်း။',
+            options: ['ရှင်ဘုရင်နှင့် ပြည်သူ', 'ယောက်ျားနှင့် မိန်းမ', 'လူကြီးနှင့် ကလေး', 'ဆရာနှင့် တပည့်'],
+            answer: 1,
+            verse: 'ထိုသို့ ဘုရားသခင်သည် မိမိပုံသဏ္ဌာန်နှင့်အညီ လူကိုဖန်ဆင်းတော်မူ၏။ ဘုရားသခင်၏ ပုံသဏ္ဌာန်တော်နှင့်အညီ လူကိုဖန်ဆင်းတော်မူ၍၊ ယောက်ျားနှင့်မိန်းမကို ဖန်ဆင်းတော်မူ၏။',
+            ref: 'ကမ္ဘာဦးကျမ်း ၁:၂၇ (ယုဒသန်ကျမ်း)'
           },
           {
-            id: 3,
-            question: 'ဧဒင်အရပ်ထဲက စီးထွက်၍ လေးဖြာကွဲသွားသော မြစ်မလေးသွယ်၏ အမည်များထဲတွင် မပါဝင်သော မြစ်အမည်မှာ အဘယ်နည်း။',
-            options: [
-              'ဖိရုန်',
-              'ဂိဟုန်',
-              'ယော်ဒန်',
-              'ဥဖရတ်'
-            ],
-            answerIndex: 2,
-            verseRef: 'ကမ္ဘာဦးကျမ်း ၂:၁၀–၁၄ (ယုဒသန်ကျမ်း)',
-            verseText: 'ထိုဥယျာဉ်ကို စိုစေလိုသောငှါ မြစ်တမြစ်သည် ဧဒင်အရပ်ထဲက စီးထွက်သဖြင့်၊ ဥယျာဉ်ပြင်မှာ လေးဖြာကွဲ၍ မြစ်မလေးသွယ်ဖြစ်လေ၏။ ပဌမမြစ်ကား ဖိရုန်အမည်ရှိ၏။ ... ဒုတိယမြစ်ကား ဂိဟုန်အမည်ရှိ၏။ ... တတိယမြစ်ကား ဟိဒကေလအမည်ရှိ၏။ ... စတုတ္ထမြစ်ကား ဥဖရတ်အမည်ရှိ၏။'
+            q: '3. ထာဝရအရှင် ဘုရားသခင်သည် မြေမှုန့်ဖြင့် လူကိုဖန်ဆင်း၍၊ သူ၏နှာခေါင်းထဲသို့ အဘယ်အရာကို မှုတ်တော်မူလျှင် လူသည် အသက်ရှင်သော သတ္တဝါ ဖြစ်လာသနည်း။',
+            options: ['ကြည်လင်သောရေ', 'အသက်အလင်း', 'ဇီဝအသက်', 'မွှေးကြိုင်သောလေ'],
+            answer: 2,
+            verse: 'ထာဝရအရှင်ဘုရားသခင်သည် မြေမှုန့်ဖြင့် လူကိုဖန်ဆင်း၍၊ သူ၏နှာခေါင်းထဲသို့ ဇီဝအသက်ကို မှုတ်တော်မူလျှင်၊ လူသည် အသက်ရှင်သော သတ္တဝါဖြစ်လေ၏။',
+            ref: 'ကမ္ဘာဦးကျမ်း ၂:၇ (ယုဒသန်ကျမ်း)'
           }
         ]
       }
     };
 
-    const state = {
-      lang: 'ko', // 'ko' | 'my'
-      screen: 'intro', // 'intro' | 'quiz' | 'result'
-      currentIndex: 0,
-      answers: [null, null, null],
-      soundEnabled: true
-    };
-
-    // Synthesized Gentle Web Audio API Sounds
+    let lang = 'ko';
+    let currentScreen = 'start'; // start | quiz | result
+    let currentIndex = 0;
+    let selections = [null, null, null];
+    let soundOn = true;
     let audioCtx = null;
 
-    function ensureAudioContext() {
-      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new Ctx();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
+    function playTone(freq, duration = 0.09, type = 'sine', vol = 0.08) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
     }
 
-    function playTone(freq, duration = 0.12, type = 'sine', volume = 0.08, delay = 0) {
-      if (!state.soundEnabled) return;
-      ensureAudioContext();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime + delay;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
-    }
-
-    function playSelectSound() {
-      playTone(523.25, 0.11, 'sine', 0.07);
-    }
-
-    function playStepSound() {
-      playTone(587.33, 0.1, 'sine', 0.06);
-      playTone(659.25, 0.12, 'sine', 0.06, 0.06);
-    }
-
-    function playCompleteSound(isPerfect) {
-      const notes = isPerfect ? [523.25, 659.25, 783.99, 1046.5] : [440, 523.25, 659.25];
-      notes.forEach((n, idx) => playTone(n, 0.22, 'triangle', 0.08, idx * 0.09));
-    }
-
-    // DOM Elements
-    const headerDateBadge = document.getElementById('header-date-badge');
-    const langKoBtn = document.getElementById('lang-ko-btn');
-    const langMyBtn = document.getElementById('lang-my-btn');
-    const soundToggleBtn = document.getElementById('sound-toggle-btn');
-    const soundIcon = document.getElementById('sound-icon');
-    const soundLabel = document.getElementById('sound-label');
-
-    const screenIntro = document.getElementById('screen-intro');
-    const screenQuiz = document.getElementById('screen-quiz');
-    const screenResult = document.getElementById('screen-result');
-
-    const introProgramBadge = document.getElementById('intro-program-badge');
-    const introVersionBadge = document.getElementById('intro-version-badge');
-    const introTitle = document.getElementById('intro-title');
-    const introSubtitle = document.getElementById('intro-subtitle');
-    const chip1Title = document.getElementById('chip1-title');
-    const chip1Sub = document.getElementById('chip1-sub');
-    const chip2Title = document.getElementById('chip2-title');
-    const chip2Sub = document.getElementById('chip2-sub');
-    const chip3Title = document.getElementById('chip3-title');
-    const chip3Sub = document.getElementById('chip3-sub');
-    const startBtnLabel = document.getElementById('start-btn-label');
-    const startQuizBtn = document.getElementById('start-quiz-btn');
-
-    const progressText = document.getElementById('progress-text');
-    const progressHint = document.getElementById('progress-hint');
-    const progressBar = document.getElementById('progress-bar');
-    const questionCard = document.getElementById('question-card');
-    const questionBadge = document.getElementById('question-badge');
-    const questionPickHint = document.getElementById('question-pick-hint');
-    const questionText = document.getElementById('question-text');
-    const optionsList = document.getElementById('options-list');
-    const prevBtn = document.getElementById('prev-btn');
-    const nextBtn = document.getElementById('next-btn');
-
-    const resultEmoji = document.getElementById('result-emoji');
-    const resultBadgeLabel = document.getElementById('result-badge-label');
-    const resultScoreTitle = document.getElementById('result-score-title');
-    const resultScoreDesc = document.getElementById('result-score-desc');
-    const answerKeyLabel = document.getElementById('answer-key-label');
-    const answerKeySummary = document.getElementById('answer-key-summary');
-    const reviewSectionTitle = document.getElementById('review-section-title');
-    const reviewPassageLabel = document.getElementById('review-passage-label');
-    const reviewList = document.getElementById('review-list');
-    const copyBandBtn = document.getElementById('copy-band-btn');
-    const retryBtn = document.getElementById('retry-btn');
-    const goHomeBtn = document.getElementById('go-home-btn');
-    const toastEl = document.getElementById('toast');
-
-    let toastTimer = null;
-
-    function getLocale() {
-      return LOCALES[state.lang];
+    function playSuccessChord() {
+      if (!soundOn) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        setTimeout(() => playTone(f, 0.22, 'triangle', 0.08), idx * 90);
+      });
     }
 
     function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.remove('opacity-0', 'translate-y-2');
-      toastEl.classList.add('opacity-100', 'translate-y-0');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.classList.remove('opacity-100', 'translate-y-0');
-        toastEl.classList.add('opacity-0', 'translate-y-2');
-      }, 2400);
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    function updateSoundUI() {
-      soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
-      if (state.lang === 'my') {
-        soundLabel.textContent = state.soundEnabled ? 'အသံဖွင့်' : 'အသံပိတ်';
-      } else {
-        soundLabel.textContent = state.soundEnabled ? '효과음 켜짐' : '음소거';
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#2E5A44', '#C59642', '#4F8C6D', '#E8C67A', '#FFFFFF'];
+      const pieces = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        r: 4 + Math.random() * 5,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 3.5,
+        vy: 2.5 + Math.random() * 3.5,
+        rot: Math.random() * 360
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 4;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 120) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
+      draw();
     }
 
-    function applyLocaleStaticUI() {
-      const L = getLocale();
-      document.documentElement.lang = state.lang === 'my' ? 'my' : 'ko';
-      document.body.classList.toggle('lang-my', state.lang === 'my');
-      document.title = L.pageTitle;
-
-      headerDateBadge.textContent = L.dateBadge;
-      introProgramBadge.textContent = L.programBadge;
-      introVersionBadge.textContent = L.versionBadge;
-      introTitle.textContent = L.introTitle;
-      introSubtitle.innerHTML = L.introSubtitleHtml;
-
-      chip1Title.textContent = L.chips[0].title;
-      chip1Sub.textContent = L.chips[0].sub;
-      chip2Title.textContent = L.chips[1].title;
-      chip2Sub.textContent = L.chips[1].sub;
-      chip3Title.textContent = L.chips[2].title;
-      chip3Sub.textContent = L.chips[2].sub;
-      startBtnLabel.textContent = L.startBtn;
-
-      questionPickHint.textContent = L.pickHint;
-      prevBtn.textContent = L.prevBtn;
-
-      resultBadgeLabel.textContent = L.resultBadge;
-      answerKeyLabel.textContent = L.answerKeyLabel;
-      copyBandBtn.textContent = L.copyBandBtn;
-      retryBtn.textContent = L.retryBtn;
-      reviewSectionTitle.textContent = L.reviewSectionTitle;
-      reviewPassageLabel.textContent = L.passageLabel;
-      goHomeBtn.textContent = L.goHomeBtn;
-
-      // Update language pill active styling
-      if (state.lang === 'ko') {
-        langKoBtn.className = 'lang-pill-btn px-2.5 py-1 rounded-full text-xs font-bold bg-[#2E5A44] text-white';
-        langMyBtn.className = 'lang-pill-btn px-2.5 py-1 rounded-full text-xs font-bold text-[#5C6B63] hover:text-[#1F2924]';
-      } else {
-        langMyBtn.className = 'lang-pill-btn px-2.5 py-1 rounded-full text-xs font-bold bg-[#2E5A44] text-white';
-        langKoBtn.className = 'lang-pill-btn px-2.5 py-1 rounded-full text-xs font-bold text-[#5C6B63] hover:text-[#1F2924]';
-      }
+    function renderStaticText() {
+      const d = QUIZ_DATA[lang];
+      document.documentElement.lang = lang;
+      document.getElementById('dateBadge').textContent = d.dateBadge;
+      document.getElementById('startTitle').textContent = d.startTitle;
+      document.getElementById('startDesc').innerHTML = d.startDesc;
+      document.getElementById('sumLabel1').textContent = d.sumLabel1;
+      document.getElementById('sumVal1').textContent = d.sumVal1;
+      document.getElementById('sumLabel2').textContent = d.sumLabel2;
+      document.getElementById('sumVal2').textContent = d.sumVal2;
+      document.getElementById('sumLabel3').textContent = d.sumLabel3;
+      document.getElementById('sumVal3').textContent = d.sumVal3;
+      document.getElementById('startBtn').textContent = d.startBtn;
+      document.getElementById('prevBtn').textContent = d.prevBtn;
+      document.getElementById('copyBtn').textContent = d.copyBtn;
+      document.getElementById('retryBtn').textContent = d.retryBtn;
     }
 
-    function setLanguage(lang) {
-      if (state.lang === lang) return;
-      state.lang = lang;
-      playSelectSound();
-      applyLocaleStaticUI();
-      updateSoundUI();
-      if (state.screen === 'quiz') {
-        renderQuestion(false);
-      } else if (state.screen === 'result') {
-        renderResult(false);
-      }
-    }
+    function renderQuestion() {
+      const d = QUIZ_DATA[lang];
+      const total = d.questions.length;
+      const item = d.questions[currentIndex];
+      const pct = Math.round(((currentIndex + 1) / total) * 100);
 
-    function switchScreen(target) {
-      state.screen = target;
-      screenIntro.classList.toggle('hidden', target !== 'intro');
-      screenQuiz.classList.toggle('hidden', target !== 'quiz');
-      screenResult.classList.toggle('hidden', target !== 'result');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+      document.getElementById('progressText').textContent = d.progressText(currentIndex + 1, total);
+      document.getElementById('progressPct').textContent = `${pct}%`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+      document.getElementById('questionText').textContent = item.q;
 
-    function renderQuestion(animate = true) {
-      const L = getLocale();
-      const total = L.questions.length;
-      const q = L.questions[state.currentIndex];
-      const chosen = state.answers[state.currentIndex];
-
-      progressText.textContent = L.progressText(state.currentIndex + 1, total);
-      progressBar.style.width = `${((state.currentIndex + 1) / total) * 100}%`;
-      progressHint.textContent = chosen === null ? L.progressHintEmpty : L.progressHintChosen(chosen + 1);
-
-      questionBadge.textContent = `Q${q.id}`;
-      questionText.textContent = q.question;
-
-      if (animate) {
-        questionCard.classList.remove('animate-card');
-        void questionCard.offsetWidth;
-        questionCard.classList.add('animate-card');
-      }
-
-      optionsList.innerHTML = '';
-      q.options.forEach((optText, idx) => {
-        const isSelected = chosen === idx;
+      const list = document.getElementById('optionsList');
+      list.innerHTML = '';
+      item.options.forEach((opt, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.setAttribute('role', 'radio');
-        btn.setAttribute('aria-checked', String(isSelected));
-        btn.className = `option-btn w-full text-left py-3.5 px-4 rounded-2xl border-2 flex items-center gap-3.5 ${
-          isSelected
-            ? 'selected border-[#2E5A44] bg-[#EBF3EE]'
-            : 'border-[#E5DFD3] bg-[#FAF7F2]/60 hover:bg-[#FAF7F2] hover:border-[#C5BCAE]'
-        }`;
-
-        const numSpan = document.createElement('span');
-        numSpan.className = `option-num shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center text-xs sm:text-sm font-bold ${
-          isSelected
-            ? 'bg-[#2E5A44] text-white border-[#2E5A44]'
-            : 'bg-white text-[#2E5A44] border-[#D6CEC0]'
-        }`;
-        numSpan.textContent = `${idx + 1}`;
-
-        const textSpan = document.createElement('span');
-        textSpan.className = 'text-[14.5px] sm:text-[15.5px] font-medium text-[#1F2924] leading-[1.6] text-pretty-kr';
-        textSpan.textContent = optText;
-
-        btn.appendChild(numSpan);
-        btn.appendChild(textSpan);
-
+        btn.className = 'option-btn' + (selections[currentIndex] === idx ? ' selected' : '');
+        btn.innerHTML = `<span class="option-num">${idx + 1}</span><span>${opt}</span>`;
         btn.addEventListener('click', () => {
-          selectOption(idx);
+          selections[currentIndex] = idx;
+          playTone(587.33, 0.08, 'sine', 0.06);
+          renderQuestion();
         });
-
-        optionsList.appendChild(btn);
+        list.appendChild(btn);
       });
 
-      prevBtn.classList.toggle('hidden', state.currentIndex === 0);
-      nextBtn.disabled = chosen === null;
-      nextBtn.textContent = state.currentIndex === total - 1 ? L.submitBtn : L.nextBtn;
+      document.getElementById('prevBtn').disabled = currentIndex === 0;
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.textContent = currentIndex === total - 1 ? d.submitBtn : d.nextBtn;
+      nextBtn.disabled = selections[currentIndex] === null;
     }
 
-    function selectOption(optionIdx) {
-      state.answers[state.currentIndex] = optionIdx;
-      playSelectSound();
-      renderQuestion(false);
-    }
-
-    function renderResult(celebrate = true) {
-      const L = getLocale();
-      const total = L.questions.length;
+    function renderResult() {
+      const d = QUIZ_DATA[lang];
       let score = 0;
-
-      L.questions.forEach((q, idx) => {
-        if (state.answers[idx] === q.answerIndex) score += 1;
+      d.questions.forEach((q, i) => {
+        if (selections[i] === q.answer) score++;
       });
 
-      const msg = L.scoreMessages[score] || L.scoreMessages[0];
-      resultEmoji.textContent = msg.emoji;
-      resultScoreTitle.textContent = msg.title;
-      resultScoreDesc.textContent = msg.desc;
+      document.getElementById('scoreEmoji').textContent = score === 3 ? '🎉' : score >= 2 ? '👏' : '📖';
+      document.getElementById('scoreTitle').textContent = d.scoreTitle(score, 3);
+      document.getElementById('scoreSub').textContent = score === 3 ? d.scoreSubPerfect : d.scoreSubGood;
+      document.getElementById('answerSummary').textContent = `${d.summaryPrefix} 1. (1), 2. (2), 3. (3)`;
 
-      const answerSummaryText = L.questions
-        .map((q, idx) => `${idx + 1}. (${q.answerIndex + 1})`)
-        .join(', ');
-      answerKeySummary.textContent = `${L.answerKeyPrefix}${answerSummaryText}`;
-
+      const reviewList = document.getElementById('reviewList');
       reviewList.innerHTML = '';
-      L.questions.forEach((q, idx) => {
-        const userChoice = state.answers[idx];
-        const isCorrect = userChoice === q.answerIndex;
-
-        const card = document.createElement('article');
-        card.className = 'bg-white rounded-2xl border border-[#E5DFD3] p-5 shadow-sm';
-
-        const topRow = document.createElement('div');
-        topRow.className = 'flex items-center justify-between gap-2 mb-2.5';
-
-        const qNum = document.createElement('span');
-        qNum.className = 'text-xs font-bold text-[#5C6B63]';
-        qNum.textContent = L.questionLabel(q.id);
-
-        const badge = document.createElement('span');
-        badge.className = isCorrect
-          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EBF3EE] text-[#2E5A44]'
-          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FDECEC] text-[#B42318]';
-        badge.textContent = isCorrect ? L.correctBadge : L.wrongBadge;
-
-        topRow.appendChild(qNum);
-        topRow.appendChild(badge);
-
-        const qTitle = document.createElement('p');
-        qTitle.className = 'text-[14.5px] sm:text-[15.5px] font-semibold text-[#1F2924] leading-[1.65] mb-3 text-pretty-kr';
-        qTitle.textContent = q.question;
-
-        const choiceBox = document.createElement('div');
-        choiceBox.className = 'text-[13px] sm:text-[14px] space-y-1.5 mb-3.5 bg-[#FAF7F2] rounded-xl p-3.5 border border-[#EDE8DE] leading-[1.55]';
-
-        const myRow = document.createElement('div');
-        myRow.className = isCorrect ? 'text-[#2E5A44] font-semibold' : 'text-[#B42318] font-medium';
-        myRow.textContent = `${L.myChoicePrefix}(${userChoice + 1}) ${q.options[userChoice]}`;
-        choiceBox.appendChild(myRow);
-
-        if (!isCorrect) {
-          const ansRow = document.createElement('div');
-          ansRow.className = 'text-[#2E5A44] font-semibold';
-          ansRow.textContent = `${L.correctChoicePrefix}(${q.answerIndex + 1}) ${q.options[q.answerIndex]}`;
-          choiceBox.appendChild(ansRow);
-        }
-
-        const verseBox = document.createElement('div');
-        verseBox.className = 'rounded-xl bg-[#FBF4E4]/70 border border-[#EFE0BC] p-3.5';
-
-        const verseRefEl = document.createElement('div');
-        verseRefEl.className = 'text-xs font-bold text-[#9A6E1F] mb-1.5';
-        verseRefEl.textContent = `📖 ${q.verseRef}`;
-
-        const verseTextEl = document.createElement('p');
-        verseTextEl.className = 'text-[13px] sm:text-[14px] text-[#3F3A31] leading-[1.75] text-pretty-kr';
-        verseTextEl.textContent = `"${q.verseText}"`;
-
-        verseBox.appendChild(verseRefEl);
-        verseBox.appendChild(verseTextEl);
-
-        card.appendChild(topRow);
-        card.appendChild(qTitle);
-        card.appendChild(choiceBox);
-        card.appendChild(verseBox);
-
+      d.questions.forEach((q, i) => {
+        const isOk = selections[i] === q.answer;
+        const card = document.createElement('div');
+        card.className = `review-card ${isOk ? 'correct' : 'wrong'}`;
+        card.innerHTML = `
+          <div class="review-head">
+            <span class="review-qnum">${i + 1}.</span>
+            <span class="review-badge ${isOk ? 'ok' : 'no'}">${isOk ? d.badgeOk : d.badgeNo}</span>
+          </div>
+          <div class="review-question">${q.q}</div>
+          <div class="review-answers">
+            ${d.myAnswerLabel}: (${selections[i] + 1}) ${q.options[selections[i]]}<br />
+            ${d.correctAnswerLabel}: (${q.answer + 1}) ${q.options[q.answer]}
+          </div>
+          <div class="review-verse">
+            “${q.verse}”
+            <span class="review-ref">${q.ref}</span>
+          </div>
+        `;
         reviewList.appendChild(card);
       });
-
-      switchScreen('result');
-
-      if (celebrate) {
-        playCompleteSound(score === total);
-        if (typeof confetti === 'function' && score >= 2) {
-          confetti({
-            particleCount: score === total ? 75 : 35,
-            spread: 65,
-            origin: { y: 0.6 },
-            colors: ['#2E5A44', '#C59642', '#7BA68E', '#F3D692']
-          });
-        }
-      }
     }
 
-    function copyTextToClipboard(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
-      }
-      return fallbackCopy(text);
+    function setScreen(screen) {
+      currentScreen = screen;
+      document.getElementById('startScreen').classList.toggle('hidden', screen !== 'start');
+      document.getElementById('quizScreen').classList.toggle('hidden', screen !== 'quiz');
+      document.getElementById('resultScreen').classList.toggle('hidden', screen !== 'result');
+      if (screen === 'quiz') renderQuestion();
+      if (screen === 'result') renderResult();
     }
 
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      try {
-        document.execCommand('copy');
-      } catch (e) {
-        // Ignore copy failure
-      }
-      document.body.removeChild(ta);
-      return Promise.resolve();
-    }
-
-    // Event Listeners
-    langKoBtn.addEventListener('click', () => setLanguage('ko'));
-    langMyBtn.addEventListener('click', () => setLanguage('my'));
-
-    soundToggleBtn.addEventListener('click', () => {
-      state.soundEnabled = !state.soundEnabled;
-      updateSoundUI();
-      if (state.soundEnabled) playSelectSound();
-    });
-
-    startQuizBtn.addEventListener('click', () => {
-      state.currentIndex = 0;
-      state.answers = [null, null, null];
-      playStepSound();
-      switchScreen('quiz');
-      renderQuestion(true);
-    });
-
-    prevBtn.addEventListener('click', () => {
-      if (state.currentIndex > 0) {
-        state.currentIndex -= 1;
-        playSelectSound();
-        renderQuestion(true);
-      }
-    });
-
-    nextBtn.addEventListener('click', () => {
-      const L = getLocale();
-      if (state.answers[state.currentIndex] === null) return;
-      if (state.currentIndex < L.questions.length - 1) {
-        state.currentIndex += 1;
-        playStepSound();
-        renderQuestion(true);
-      } else {
-        renderResult(true);
-      }
-    });
-
-    copyBandBtn.addEventListener('click', () => {
-      const L = getLocale();
-      const total = L.questions.length;
-      const score = L.questions.reduce(
-        (acc, q, idx) => acc + (state.answers[idx] === q.answerIndex ? 1 : 0),
-        0
-      );
-      const stars = L.questions
-        .map((q, idx) => (state.answers[idx] === q.answerIndex ? '⭕' : '❌'))
-        .join(' ');
-      const text = L.shareText(score, total, stars);
-      copyTextToClipboard(text).then(() => {
-        showToast(L.copyToast);
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        lang = btn.dataset.lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b === btn));
+        playTone(523.25, 0.06, 'sine', 0.05);
+        renderStaticText();
+        if (currentScreen === 'quiz') renderQuestion();
+        if (currentScreen === 'result') renderResult();
       });
     });
 
-    retryBtn.addEventListener('click', () => {
-      state.currentIndex = 0;
-      state.answers = [null, null, null];
-      playStepSound();
-      switchScreen('quiz');
-      renderQuestion(true);
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      soundOn = !soundOn;
+      document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+      if (soundOn) playTone(659.25, 0.08);
     });
 
-    goHomeBtn.addEventListener('click', () => {
-      state.currentIndex = 0;
-      state.answers = [null, null, null];
-      switchScreen('intro');
+    document.getElementById('startBtn').addEventListener('click', () => {
+      playTone(440, 0.08);
+      setScreen('quiz');
     });
 
-    // Keyboard Support
-    document.addEventListener('keydown', (e) => {
-      if (state.screen !== 'quiz') return;
-      if (['1', '2', '3', '4'].includes(e.key)) {
-        selectOption(Number(e.key) - 1);
-      } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
-        if (state.answers[state.currentIndex] !== null) {
-          nextBtn.click();
-        }
-      } else if (e.key === 'ArrowLeft' && state.currentIndex > 0) {
-        prevBtn.click();
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        playTone(392, 0.06);
+        renderQuestion();
       }
     });
 
-    // Init
-    updateSoundUI();
-    applyLocaleStaticUI();
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (currentIndex < QUIZ_DATA[lang].questions.length - 1) {
+        currentIndex++;
+        playTone(523.25, 0.07);
+        renderQuestion();
+      } else {
+        setScreen('result');
+        playSuccessChord();
+        launchConfetti();
+      }
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const d = QUIZ_DATA[lang];
+      const score = d.questions.reduce((acc, q, i) => acc + (selections[i] === q.answer ? 1 : 0), 0);
+      const text = d.shareText(score, 3);
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(d.toastCopied);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(d.toastCopied);
+      }
+      playTone(784, 0.08);
+    });
+
+    document.getElementById('retryBtn').addEventListener('click', () => {
+      selections = [null, null, null];
+      currentIndex = 0;
+      playTone(440, 0.08);
+      setScreen('quiz');
+    });
+
+    renderStaticText();
   </script>
 </body>
 </html>
