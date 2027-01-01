@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>❓ 성경 읽기 퀴즈 (1/2)</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://colastin-coder.github.io/bible-quiz/2027-01-02.html" />
+  <meta property="og:title" content="❓ 성경 읽기 퀴즈 (1/2)" />
+  <meta property="og:description" content="오늘 말씀 3문제 도전! (한국어·မြန်မာ)" />
+  <meta property="og:image" content="https://colastin-coder.github.io/bible-quiz/thumb.jpg?v=2" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --green: #2E5A44;
+      --green-dark: #214332;
+      --green-soft: #EBF2EE;
+      --gold: #C59642;
+      --gold-soft: #FBF5E8;
+      --text: #222624;
+      --muted: #646D68;
+      --border: #E5DFD5;
+      --correct: #2E7D32;
+      --correct-bg: #EBF6EC;
+      --wrong: #C62828;
+      --wrong-bg: #FDECEC;
+      --shadow: 0 8px 24px rgba(34, 38, 36, 0.06);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      line-height: 1.6;
+      display: flex;
+      justify-content: center;
+      padding: 14px 14px 36px;
+    }
+
+    body.lang-my {
+      font-family: 'Noto Sans Myanmar', 'Noto Sans KR', sans-serif;
+      word-break: normal;
+      line-height: 1.75;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 2px;
+    }
+
+    .date-badge {
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid rgba(46, 90, 68, 0.14);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lang-pill {
+      display: inline-flex;
+      background: #EFECE6;
+      border-radius: 999px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Noto Sans KR', 'Noto Sans Myanmar', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .lang-btn.active {
+      background: var(--green);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(46, 90, 68, 0.25);
+    }
+
+    .sound-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--green);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .sound-btn:active { transform: scale(0.94); }
+    .sound-btn.muted { color: var(--muted); opacity: 0.7; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .banner-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #2E5A44 0%, #3E7358 100%);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .banner-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .intro-body {
+      padding: 24px 20px 26px;
+      text-align: center;
+    }
+
+    .intro-title {
+      margin: 0 0 10px;
+      font-family: 'Noto Serif KR', 'Noto Sans Myanmar', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1.35;
+    }
+
+    body.lang-my .intro-title {
+      font-family: 'Noto Sans Myanmar', sans-serif;
+      font-size: 20px;
+    }
+
+    .intro-sub {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .chips {
+      display: flex;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-bottom: 22px;
+    }
+
+    .chip {
+      background: var(--gold-soft);
+      color: #8B631E;
+      border: 1px solid rgba(197, 150, 66, 0.35);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--green);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 15px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(46, 90, 68, 0.24);
+      transition: background 0.2s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled {
+      background: #B9C5BE;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .quiz-body { padding: 20px; }
+
+    .progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #ECE7DF;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--gold));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .q-badge {
+      display: inline-block;
+      background: var(--gold-soft);
+      color: #936A21;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(197, 150, 66, 0.3);
+    }
+
+    .q-text {
+      margin: 0 0 18px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    body.lang-my .q-text {
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #FCFBF9;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      line-height: 1.5;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .opt-btn.selected {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-weight: 700;
+      box-shadow: 0 0 0 2px rgba(46, 90, 68, 0.12);
+    }
+
+    .opt-num {
+      flex-shrink: 0;
+      font-weight: 700;
+      color: var(--gold);
+      min-width: 24px;
+    }
+
+    .opt-btn.selected .opt-num {
+      color: var(--green);
+    }
+
+    .nav-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 13px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .btn-secondary:hover { background: #F5F1EA; }
+    .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .nav-row .btn-primary { flex: 1.6; padding: 13px 14px; font-size: 15px; }
+
+    .result-head {
+      background: linear-gradient(135deg, var(--green) 0%, #386B51 100%);
+      color: #FFFFFF;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .score-label {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+
+    .score-big {
+      font-family: 'Noto Serif KR', 'Noto Sans Myanmar', serif;
+      font-size: 34px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: #F7DFA8;
+    }
+
+    .score-msg {
+      margin: 0;
+      font-size: 14.5px;
+      opacity: 0.95;
+    }
+
+    .result-body {
+      padding: 18px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .answer-key-box {
+      background: var(--gold-soft);
+      border: 1px solid rgba(197, 150, 66, 0.4);
+      color: #6B4B12;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #FCFBF9;
+    }
+
+    .review-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .review-qnum {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .status-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-tag.ok { background: var(--correct-bg); color: var(--correct); }
+    .status-tag.no { background: var(--wrong-bg); color: var(--wrong); }
+
+    .review-q {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+
+    .review-ans {
+      font-size: 13.5px;
+      margin: 0 0 8px;
+      color: var(--muted);
+    }
+
+    .review-ans strong { color: var(--green-dark); }
+
+    .verse-box {
+      background: var(--green-soft);
+      border-left: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #263A2F;
+    }
+
+    .verse-ref {
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 3px;
+      font-size: 12.5px;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 4px;
+    }
+
+    .btn-gold {
+      width: 100%;
+      border: none;
+      background: var(--gold);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(197, 150, 66, 0.28);
+      transition: filter 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-gold:hover { filter: brightness(0.95); }
+    .btn-gold:active { transform: scale(0.985); }
+
+    .bottom-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(34, 38, 36, 0.92);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="date-badge" id="dateBadge">2027.01.02 · 2일차</div>
+      <div class="topbar-controls">
+        <div class="lang-pill" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="btnKo">한국어</button>
+          <button type="button" class="lang-btn" id="btnMy">မြန်မာ</button>
+        </div>
+        <button type="button" class="sound-btn" id="soundBtn" aria-label="Sound toggle" title="Sound">🔊</button>
+      </div>
+    </header>
+
+    <section class="card screen active" id="introScreen">
+      <div class="banner-wrap">
+        <img src="banner.jpg" alt="성경 읽기 퀴즈 배너" onerror="this.style.display='none'" />
+      </div>
+      <div class="intro-body">
+        <h1 class="intro-title" id="introTitle">❓ 퀴즈로 풀어보는 성경 읽기</h1>
+        <p class="intro-sub" id="introSub">오늘 성경 본문을 읽고 난 후<br />퀴즈를 풀며 내용을 정리해 보세요.</p>
+        <div class="chips">
+          <span class="chip" id="chip1">📖 총 3문제</span>
+          <span class="chip" id="chip2">⏱️ 약 1분</span>
+          <span class="chip" id="chip3">🌐 한국어·မြန်မာ</span>
+        </div>
+        <button type="button" class="btn-primary" id="startBtn">퀴즈 시작하기</button>
+      </div>
+    </section>
+
+    <section class="card screen" id="quizScreen">
+      <div class="quiz-body">
+        <div class="progress-head">
+          <span id="progressLabel">문제 1 / 3</span>
+          <span id="progressPct">33%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 33%;"></div>
+        </div>
+        <div class="q-badge" id="qBadge">Q1</div>
+        <h2 class="q-text" id="qText"></h2>
+        <div class="options" id="optionsBox"></div>
+        <div class="nav-row">
+          <button type="button" class="btn-secondary" id="prevBtn">이전</button>
+          <button type="button" class="btn-primary" id="nextBtn" disabled>다음</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card screen" id="resultScreen">
+      <div class="result-head">
+        <div class="score-label" id="scoreLabel">퀴즈 결과</div>
+        <div class="score-big" id="scoreBig">3 / 3</div>
+        <p class="score-msg" id="scoreMsg"></p>
+      </div>
+      <div class="result-body">
+        <div class="answer-key-box" id="answerKeyBox"></div>
+        <div class="review-list" id="reviewList"></div>
+        <div class="action-stack">
+          <button type="button" class="btn-gold" id="shareBtn">📋 밴드 공유용 결과 복사</button>
+          <div class="bottom-btns">
+            <button type="button" class="btn-secondary" id="retryBtn">다시 풀기</button>
+            <button type="button" class="btn-secondary" id="homeBtn">처음으로</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">복사되었습니다!</div>
+
+  <script>
+    const SHARE_URL = 'https://colastin-coder.github.io/bible-quiz/2027-01-02.html';
+
+    const UI = {
+      ko: {
+        dateBadge: '2027.01.02 · 2일차',
+        introTitle: '❓ 퀴즈로 풀어보는 성경 읽기',
+        introSub: '오늘 성경 본문을 읽고 난 후<br />퀴즈를 풀며 내용을 정리해 보세요.',
+        chip1: '📖 총 3문제',
+        chip2: '⏱️ 약 1분',
+        chip3: '🌐 한국어·မြန်မာ',
+        startBtn: '퀴즈 시작하기',
+        progressLabel: (i, n) => `문제 ${i} / ${n}`,
+        prevBtn: '이전',
+        nextBtn: '다음',
+        submitBtn: '결과 보기',
+        scoreLabel: '오늘의 퀴즈 결과',
+        scoreMsgs: [
+          '오늘 본문을 한 번 더 천천히 묵상해 보세요!',
+          '좋은 시작입니다! 말씀과 함께 하루를 열어 보세요.',
+          '훌륭합니다! 오늘 말씀의 핵심을 잘 기억하셨네요.',
+          '완벽합니다! 오늘 말씀을 온전히 마음에 새기셨어요! 🎉'
+        ],
+        answerKeyPrefix: '정답:',
+        myChoice: '내 선택',
+        correctAns: '정답',
+        correctTag: '정답',
+        wrongTag: '오답',
+        shareBtn: '📋 밴드 공유용 결과 복사',
+        retryBtn: '다시 풀기',
+        homeBtn: '처음으로',
+        copiedToast: '밴드 공유용 결과가 복사되었습니다!',
+        shareTemplate: (score, total) =>
+          `❓ 성경 읽기 퀴즈 (1/2 · 2일차)
+오늘 3문제 중 ${score}문제 맞혔습니다!
+함께 도전해 보세요 👇
+${SHARE_URL}`
+      },
+      my: {
+        dateBadge: '၂၀၂၇.၀၁.၀၂ · ရက် ၂',
+        introTitle: '❓ ကျမ်းစာဖတ်ရှုခြင်း ဉာဏ်စမ်းပဟေဠိ',
+        introSub: 'ယနေ့ ကျမ်းပိုဒ်ကို ဖတ်ရှုပြီးနောက်<br />ပဟေဠိဖြေဆိုရင်း နှလုံးသွင်းကြပါစို့။',
+        chip1: '📖 မေးခွန်း ၃ ခု',
+        chip2: '⏱️ ၁ မိနစ်ခန့်',
+        chip3: '🌐 한국어·မြန်မာ',
+        startBtn: 'ပဟေဠိ စတင်မည်',
+        progressLabel: (i, n) => `မေးခွန်း ${i} / ${n}`,
+        prevBtn: 'နောက်သို့',
+        nextBtn: 'ရှေ့သို့',
+        submitBtn: 'ရလဒ်ကြည့်မည်',
+        scoreLabel: 'ယနေ့ ပဟေဠိ ရလဒ်',
+        scoreMsgs: [
+          'ယနေ့ ကျမ်းပိုဒ်ကို တစ်ခေါက်ပြန်လည် ဆင်ခြင်ကြည့်ပါဦး။',
+          'အစကောင်းပါတယ်! နှုတ်ကပတ်တော်နှင့်အတူ နေ့သစ်ကို စတင်ပါ။',
+          'အလွန်ကောင်းပါတယ်! ယနေ့ ကျမ်းချက်အနှစ်သာရကို ကောင်းစွာမှတ်မိပါသည်။',
+          'အလွန်ပြည့်စုံပါတယ်! ယနေ့ နှုတ်ကပတ်တော်ကို စွဲမြဲစွာ မှတ်မိပါသည်။ 🎉'
+        ],
+        answerKeyPrefix: 'အဖြေမှန်:',
+        myChoice: 'မိမိအဖြေ',
+        correctAns: 'အဖြေမှန်',
+        correctTag: 'မှန်',
+        wrongTag: 'မှား',
+        shareBtn: '📋 Band တွင် မျှဝေရန် ရလဒ်ကူးယူမည်',
+        retryBtn: 'ပြန်ဖြေမည်',
+        homeBtn: 'အစသို့',
+        copiedToast: 'Band တွင် မျှဝေရန် ရလဒ်ကို ကူးယူပြီးပါပြီ!',
+        shareTemplate: (score, total) =>
+          `❓ ကျမ်းစာဖတ်ရှုခြင်း ပဟေဠိ (1/2 · ရက် ၂)
+ယနေ့ မေးခွန်း ${total} ခုတွင် ${score} ခု မှန်ကန်ပါသည်။
+အတူတကွ ဖြေဆိုကြပါစို့ 👇
+${SHARE_URL}`
+      }
+    };
+
+    const QUESTIONS = [
+      {
+        answer: 1,
+        ko: {
+          q: '아담과 그의 아내가 선악을 알게 하는 나무의 열매를 먹은 뒤, 여호와 하나님께서 그들을 위하여 직접 지어 입히신 것은 무엇인가요?',
+          options: ['무화과나무 잎 치마', '가죽옷', '세마포 옷', '양털 옷'],
+          ref: '창세기 3:21 (개역개정)',
+          verse: '여호와 하나님이 아담과 그의 아내를 위하여 가죽옷을 지어 입히시니라'
+        },
+        my: {
+          q: 'အာဒံနှင့် သူ၏မယားသည် ကောင်းမကောင်းကို သိကျွမ်းရာအပင်၏အသီးကို စားပြီးနောက်၊ ထာဝရအရှင်ဘုရားသခင်သည် သူတို့အဖို့ အဘယ်အရာကို လုပ်၍ ဝတ်ခြုံစေတော်မူသနည်း။',
+          options: ['သင်္ဘောသဖန်းရွက် ခါးစည်း', 'သားရေဝတ်လုံ', 'ပိတ်ချောဝတ်လုံ', 'သိုးမွေးဝတ်လုံ'],
+          ref: 'ကမ္ဘာဦးကျမ်း ၃:၂၁ (ယုဒသန်ကျမ်း)',
+          verse: 'ထာဝရအရှင်ဘုရားသခင်သည်လည်း၊ အာဒံနှင့် သူ၏မယားဘို့ သားရေဝတ်လုံကို လုပ်၍ ဝတ်ခြုံစေတော်မူ၏။'
+        }
+      },
+      {
+        answer: 2,
+        ko: {
+          q: '하나님과 동행하다가 하나님이 그를 데려가시므로 세상에 있지 아니하였던 인물은 누구인가요?',
+          options: ['셋', '에노스', '에녹', '므두셀라'],
+          ref: '창세기 5:24 (개역개정)',
+          verse: '에녹이 하나님과 동행하더니 하나님이 그를 데려가시므로 세상에 있지 아니하였더라'
+        },
+        my: {
+          q: 'ဘုရားသခင်နှင့်အတူ သွားလာပြီးနောက်၊ ဘုရားသခင် သိမ်းယူတော်မူသောကြောင့် လောက၌ မရှိတော့သောသူကား အဘယ်သူနည်း။',
+          options: ['ရှေသ', 'ဧနုတ်', 'ဧနောက်', 'မသုရှလ'],
+          ref: 'ကမ္ဘာဦးကျမ်း ၅:၂၄ (ယုဒသန်ကျမ်း)',
+          verse: 'ဧနောက်သည် ဘုရားသခင်နှင့်အတူ သွားလာ၏။ နောက်တဖန် သူသည် မရှိ။ အကြောင်းမူကား၊ ဘုရားသခင် သိမ်းယူတော်မူသောကြောင့်တည်း။'
+        }
+      },
+      {
+        answer: 0,
+        ko: {
+          q: '하나님께서 노아에게 방주를 만들라고 명하실 때, 방주의 재료로 사용하라고 하신 나무는 무엇인가요?',
+          options: ['고페르 나무', '백향목', '조각목', '감람나무'],
+          ref: '창세기 6:14 (개역개정)',
+          verse: '너는 고페르 나무로 너를 위하여 방주를 만들되 그 안에 칸들을 막고 역청을 그 안팎에 칠하라'
+        },
+        my: {
+          q: 'ဘုရားသခင်သည် နောဧအား သင်္ဘောကို တည်လုပ်ရန် မိန့်တော်မူသောအခါ၊ အဘယ်သစ်သားဖြင့် တည်လုပ်ရန် မိန့်တော်မူသနည်း။',
+          options: ['ဂေါဖရသစ်သား', 'အာရဇ်သစ်သား', 'အကာရှသစ်သား', 'သံလွင်သစ်သား'],
+          ref: 'ကမ္ဘာဦးကျမ်း ၆:၁၄ (ယုဒသန်ကျမ်း)',
+          verse: 'ဂေါဖရသစ်သားဖြင့် သင်္ဘောကို တည်လုပ်လော့။ သင်္ဘော၌ အခန်းများကို လုပ်၍၊ အတွင်းအပြင်၌ ထင်းရှူးစေးနှင့် သုတ်လိမ်းလော့။'
+        }
+      }
+    ];
+
+    let lang = 'ko';
+    let screen = 'intro';
+    let currentIdx = 0;
+    let userAnswers = new Array(QUESTIONS.length).fill(null);
+    let soundOn = true;
+    let audioCtx = null;
+
+    function playTone(freq, dur = 0.08, type = 'sine', vol = 0.08) {
+      if (!soundOn) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function playFanfare() {
+      if (!soundOn) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        setTimeout(() => playTone(f, 0.16, 'triangle', 0.09), idx * 95);
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function setScreen(name) {
+      screen = name;
+      ['intro', 'quiz', 'result'].forEach(s => {
+        document.getElementById(s + 'Screen').classList.toggle('active', s === name);
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function render() {
+      const t = UI[lang];
+      document.documentElement.lang = lang;
+      document.body.classList.toggle('lang-my', lang === 'my');
+      document.getElementById('btnKo').classList.toggle('active', lang === 'ko');
+      document.getElementById('btnMy').classList.toggle('active', lang === 'my');
+      document.getElementById('dateBadge').textContent = t.dateBadge;
+
+      document.getElementById('introTitle').textContent = t.introTitle;
+      document.getElementById('introSub').innerHTML = t.introSub;
+      document.getElementById('chip1').textContent = t.chip1;
+      document.getElementById('chip2').textContent = t.chip2;
+      document.getElementById('chip3').textContent = t.chip3;
+      document.getElementById('startBtn').textContent = t.startBtn;
+
+      if (screen === 'quiz') renderQuiz();
+      if (screen === 'result') renderResult();
+    }
+
+    function renderQuiz() {
+      const t = UI[lang];
+      const total = QUESTIONS.length;
+      const item = QUESTIONS[currentIdx][lang];
+      const pct = Math.round(((currentIdx + 1) / total) * 100);
+
+      document.getElementById('progressLabel').textContent = t.progressLabel(currentIdx + 1, total);
+      document.getElementById('progressPct').textContent = pct + '%';
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('qBadge').textContent = 'Q' + (currentIdx + 1);
+      document.getElementById('qText').textContent = item.q;
+
+      const box = document.getElementById('optionsBox');
+      box.innerHTML = '';
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn' + (userAnswers[currentIdx] === idx ? ' selected' : '');
+        btn.innerHTML = `<span class="opt-num">(${idx + 1})</span><span>${optText}</span>`;
+        btn.addEventListener('click', () => selectOption(idx));
+        box.appendChild(btn);
+      });
+
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      prevBtn.textContent = t.prevBtn;
+      prevBtn.disabled = currentIdx === 0;
+      nextBtn.textContent = currentIdx === total - 1 ? t.submitBtn : t.nextBtn;
+      nextBtn.disabled = userAnswers[currentIdx] === null;
+    }
+
+    function selectOption(idx) {
+      userAnswers[currentIdx] = idx;
+      playTone(580, 0.06, 'sine', 0.07);
+      renderQuiz();
+    }
+
+    function renderResult() {
+      const t = UI[lang];
+      const total = QUESTIONS.length;
+      let score = 0;
+      QUESTIONS.forEach((q, i) => {
+        if (userAnswers[i] === q.answer) score++;
+      });
+
+      document.getElementById('scoreLabel').textContent = t.scoreLabel;
+      document.getElementById('scoreBig').textContent = `${score} / ${total}`;
+      document.getElementById('scoreMsg').textContent = t.scoreMsgs[score] || t.scoreMsgs[0];
+
+      const keyStr = QUESTIONS.map((q, i) => `${i + 1}. (${q.answer + 1})`).join(', ');
+      document.getElementById('answerKeyBox').textContent = `${t.answerKeyPrefix} ${keyStr}`;
+
+      const list = document.getElementById('reviewList');
+      list.innerHTML = '';
+      QUESTIONS.forEach((q, i) => {
+        const data = q[lang];
+        const chosen = userAnswers[i];
+        const isCorrect = chosen === q.answer;
+        const div = document.createElement('div');
+        div.className = 'review-item';
+        div.innerHTML = `
+          <div class="review-top">
+            <span class="review-qnum">Q${i + 1}</span>
+            <span class="status-tag ${isCorrect ? 'ok' : 'no'}">${isCorrect ? t.correctTag : t.wrongTag}</span>
+          </div>
+          <p class="review-q">${data.q}</p>
+          <p class="review-ans">
+            ${t.myChoice}: (${chosen + 1}) ${data.options[chosen]}<br />
+            ${t.correctAns}: <strong>(${q.answer + 1}) ${data.options[q.answer]}</strong>
+          </p>
+          <div class="verse-box">
+            <div class="verse-ref">${data.ref}</div>
+            <div>"${data.verse}"</div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+
+      document.getElementById('shareBtn').textContent = t.shareBtn;
+      document.getElementById('retryBtn').textContent = t.retryBtn;
+      document.getElementById('homeBtn').textContent = t.homeBtn;
+    }
+
+    function finishQuiz() {
+      setScreen('result');
+      playFanfare();
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 75, spread: 68, origin: { y: 0.65 } });
+      }
+    }
+
+    function copyShareText() {
+      const t = UI[lang];
+      let score = 0;
+      QUESTIONS.forEach((q, i) => { if (userAnswers[i] === q.answer) score++; });
+      const text = t.shareTemplate(score, QUESTIONS.length);
+
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        showToast(t.copiedToast);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(t.copiedToast)).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    document.getElementById('btnKo').addEventListener('click', () => {
+      lang = 'ko'; playTone(480, 0.05); render();
+    });
+    document.getElementById('btnMy').addEventListener('click', () => {
+      lang = 'my'; playTone(520, 0.05); render();
+    });
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      soundOn = !soundOn;
+      const btn = document.getElementById('soundBtn');
+      btn.textContent = soundOn ? '🔊' : '🔇';
+      btn.classList.toggle('muted', !soundOn);
+      if (soundOn) playTone(600, 0.06);
+    });
+    document.getElementById('startBtn').addEventListener('click', () => {
+      currentIdx = 0;
+      userAnswers = new Array(QUESTIONS.length).fill(null);
+      playTone(620, 0.08);
+      setScreen('quiz');
+    });
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (currentIdx > 0) {
+        currentIdx--;
+        playTone(420, 0.05);
+        renderQuiz();
+      }
+    });
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (userAnswers[currentIdx] === null) return;
+      if (currentIdx < QUESTIONS.length - 1) {
+        currentIdx++;
+        playTone(660, 0.06);
+        renderQuiz();
+      } else {
+        finishQuiz();
+      }
+    });
+    document.getElementById('shareBtn').addEventListener('click', copyShareText);
+    document.getElementById('retryBtn').addEventListener('click', () => {
+      currentIdx = 0;
+      userAnswers = new Array(QUESTIONS.length).fill(null);
+      playTone(620, 0.08);
+      setScreen('quiz');
+    });
+    document.getElementById('homeBtn').addEventListener('click', () => {
+      playTone(440, 0.06);
+      setScreen('intro');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (screen === 'intro' && e.key === 'Enter') {
+        document.getElementById('startBtn').click();
+      } else if (screen === 'quiz') {
+        if (['1', '2', '3', '4'].includes(e.key)) {
+          selectOption(parseInt(e.key, 10) - 1);
+        } else if (e.key === 'ArrowLeft') {
+          document.getElementById('prevBtn').click();
+        } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+          document.getElementById('nextBtn').click();
+        }
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
